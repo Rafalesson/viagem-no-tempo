@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ATOS, astrosDe, irmasDe } from '../dados/atos.js';
-import { useViagem } from './useViagem.js';
+import { useViagem, calmo } from './useViagem.js';
 import { useEntrada } from './useEntrada.js';
 
 const ESPERA_MS = 15000;
@@ -8,6 +8,21 @@ const ESPERA_MS = 15000;
 const Seta = ({ para, ...p }) => (
   <button type="button" className={`seta ${para}`} {...p}><svg viewBox="0 0 36 16" aria-hidden="true"><path d="M1 8h33M27 1l7 7-7 7" /></svg></button>
 );
+
+/** Alto-falante em linha fina. Ligado, as ondas abrem e fecham com a música que está tocando; desligado, viram um xis. */
+function BotaoSom({ som, ligado, alternar }) {
+  const icone = useRef(null);
+  useEffect(() => {
+    if (!ligado || calmo()) return; let quadro, nivel = 0;
+    const ouvir = () => { nivel += (som.nivel() - nivel) * .12; icone.current?.style.setProperty('--nivel', nivel.toFixed(3)); quadro = requestAnimationFrame(ouvir) };
+    ouvir(); return () => cancelAnimationFrame(quadro);
+  }, [som, ligado]);
+  return (
+    <button type="button" className="som" onClick={alternar} aria-label="Som" aria-pressed={ligado} title={ligado ? 'Desligar o som' : 'Ligar o som'}>
+      <svg ref={icone} viewBox="1 2 24 20" aria-hidden="true"><path d="M2 9.3h4.4L12.6 4v16L6.4 14.7H2z" /><path className="onda" d="M16.6 8.4a5.1 5.1 0 0 1 0 7.2" /><path className="onda" d="M20.4 4.8a10.2 10.2 0 0 1 0 14.4" /><path className="xis" pathLength="1" d="M17.8 8.8l6.4 6.4" /><path className="xis" pathLength="1" d="M24.2 8.8l-6.4 6.4" /></svg>
+    </button>
+  );
+}
 
 const Letras = ({ children }) => <span aria-hidden="true">{[...children].map((l, i) => <span className="letra" key={i}><span style={{ '--i': i }}>{l === ' ' ? '\u00a0' : l}</span></span>)}</span>;
 
@@ -47,7 +62,7 @@ export function App() {
 
       {astros.length > 0 && !noPlaneta && fase === 'parado' && <Planetas viagem={v.palco} astros={astros} abrir={v.abrirPlaneta} />}
 
-      <header><span>Viagem no tempo{itens[atual]?.foto && <small key={itens[atual].figura}>Imagem de fundo: {itens[atual].foto}</small>}</span><button type="button" onClick={v.alternarSom} aria-pressed={v.som}>{v.som ? 'Som ligado' : 'Som desligado'}</button></header>
+      <header><span>Viagem no tempo{itens[atual]?.foto && <small key={itens[atual].figura}>Imagem de fundo: {itens[atual].foto}</small>}</span><BotaoSom som={v.palco.som} ligado={v.som} alternar={v.alternarSom} /></header>
 
       <section className="texto" aria-live="polite">
         <h1 className={visivel.titulo ? 'visivel' : ''} data-tamanho={nome.length > 10 ? 'maior' : nome.length > 9 ? 'longo' : nome.length > 6 ? 'medio' : 'curto'} aria-label={nome}><Letras>{nome}</Letras></h1>

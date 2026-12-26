@@ -26,6 +26,12 @@ export class Som {
     setInterval(() => this.trilha?.agendar(c.currentTime + ADIANTE), 300);
     document.addEventListener('visibilitychange', () => document.hidden ? c.suspend() : c.resume());
   }
+  /** Volume do que está tocando agora, de 0 a 1, para o ícone acompanhar a música. */
+  nivel() {
+    if (!this.mesa) return 0; if (!this.medidor) { this.medidor = this.mesa.c.createAnalyser(); this.amostras = new Float32Array(this.medidor.fftSize); this.mesa.saida.connect(this.medidor) }
+    this.medidor.getFloatTimeDomainData(this.amostras); let soma = 0; for (const x of this.amostras) soma += x * x;
+    return Math.min(1, Math.max(0, (10 * Math.log10(soma / this.amostras.length + 1e-9) + 42) / 24));
+  }
   alternar() { this.ligado = !this.ligado; const c = this.mesa?.c; if (c) this.mesa.saida.gain.setTargetAtTime(this.ligado ? VOLUME : 0, c.currentTime, .15); return this.ligado }
 
   /** Troca para a trilha da figura, que entra depois de `espera` segundos; a antiga desce no ritmo `some`. */

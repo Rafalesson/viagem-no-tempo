@@ -7,7 +7,7 @@ const ABERTURA = { ato: 0, marco: 0 }, AREIA_SEG = 2.5, MERGULHO_SEG = 3.4, PREL
 const espera = ms => new Promise(ok => setTimeout(ok, ms));
 export const emAnos = n => Math.round(n) ? `${Math.round(n).toLocaleString('pt-BR')} ${Math.round(n) === 1 ? 'ano' : 'anos'} atrás` : 'Agora';
 const emPlaneta = l => l.planeta !== undefined;
-const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const entradaPorToque = () => !matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /** Estado da viagem: onde estamos, o que está escrito na tela e como ir de um lugar a outro. */

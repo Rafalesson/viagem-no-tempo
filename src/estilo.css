@@ -16,7 +16,14 @@ ul { list-style: none }
 
 header { position: absolute; z-index: 2; inset: calc(var(--u) * 36) calc(var(--u) * 48) auto; display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; font-size: max(13px, calc(var(--u) * 14)); pointer-events: none; transition: opacity 1s }
 header small { display: block; margin-top: 2px; font-size: max(11px, calc(var(--u) * 12)); color: var(--apagado); animation: surgir 1s 1s both }
-header button { pointer-events: auto; padding: 10px; margin: -10px; white-space: nowrap }
+.som { pointer-events: auto; flex: none; width: 48px; height: 48px; margin: -13px -10px; display: grid; place-items: center end; padding-right: 10px }
+.som svg { width: max(28px, calc(var(--u) * 32)); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; filter: drop-shadow(0 0 5px #000c) }
+.som .onda { transform-origin: 12.6px 12px; opacity: 0; transform: scale(.4); transition: opacity .3s, transform .5s var(--saida) }
+.som .xis { stroke-dasharray: 1 1.2; transition: stroke-dashoffset .5s var(--entrada) .2s } .som .xis + .xis { transition-delay: .3s }
+/* --nivel vai de 0 a 1 com o volume da música; a onda de fora responde mais que a de dentro */
+.som[aria-pressed=true] .onda { opacity: calc(.55 + var(--nivel, .5) * .45); transform: scale(calc(.94 + var(--nivel, .5) * .1)); transition: opacity .25s, transform .25s }
+.som[aria-pressed=true] .onda + .onda { opacity: calc(.15 + var(--nivel, .5) * .85); transform: scale(calc(.86 + var(--nivel, .5) * .2)) }
+.som[aria-pressed=true] .xis { stroke-dashoffset: 1.1; transition: stroke-dashoffset .25s }
 header, .texto p, .texto h2, .marcos, .voltar { text-shadow: 0 0 10px #000c, 0 1px 3px #000c }
 .fora header, .fora .marcos, .fora .atos { opacity: 0; visibility: hidden }
 .marcos, .atos { transition: opacity 1.2s 1.2s } .dentro :is(.marcos, .atos, .voltar) { transition: opacity .5s }
