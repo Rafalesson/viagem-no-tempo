@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.cache-figuras/
+.working/
+__pycache__/
+*.user.toml
